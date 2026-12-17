@@ -56,7 +56,7 @@ inoremap <silent> <M-f>     <Esc>:resize -10<CR>
 
 " Please, <C-\><C-n> to escape terminal mode? gez.
 tnoremap <Esc> <C-\><C-n>
-tnoremap <silent> <Leader>1 <Esc>
+tnoremap <silent> \1 <Esc>
 
 " Profiling helpers
 nnoremap <silent> <leader>PI :exe ":profile start profile.log"<cr>:exe ":profile func *"<cr>:exe ":profile file *"<cr>
