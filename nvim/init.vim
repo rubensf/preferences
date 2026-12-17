@@ -127,3 +127,6 @@ endif
 
 filetype plugin indent on
 syntax on
+
+" Loaded after filetype plugins so its Go autocmd runs after theirs.
+source ~/.config/nvim/claude.vim
