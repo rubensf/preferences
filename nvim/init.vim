@@ -106,6 +106,7 @@ if dein#load_state(s:dein_plugs_path)
   call dein#add('preservim/vim-markdown',       {'on_ft': 'md'})
   call dein#add('klimeryk/vim-monkey-c',        {'on_ft': 'monkey-c'})
 
+  call dein#add('rubensf/nvim-tmux')
 
   call dein#end()
   call dein#save_state()
