@@ -16,7 +16,7 @@ let s:plugsdir = s:rcdir . 'plugs/'
 let s:vimrcs = glob(s:rcdir    . '*.vim', v:false, v:true)
            \ + glob(s:plugsdir . '*.vim', v:false, v:true)
 
-let s:dein_plugs_path = '~/.local/share/nvim/dein'
+let s:dein_plugs_path = expand('~/.local/share/nvim/dein')
 let s:dein_self_plug_path = s:dein_plugs_path . '/repos/github.com/Shougo/dein.vim'
 let g:dein#install_log_filename = expand('~/.cache/dein/dein.log')
 
@@ -27,7 +27,7 @@ if &runtimepath !~# '/dein.vim'
   let s:dir = 'dein.vim'->fnamemodify(':p')
   if !(s:dir->isdirectory())
     let s:dir = s:dein_plugs_path .. '/repos/github.com/Shougo/dein.vim'
-    if (s:dir->isdirectory())
+    if !(s:dir->isdirectory())
       execute '!git clone https://github.com/Shougo/dein.vim' s:dir
     endif
   endif
