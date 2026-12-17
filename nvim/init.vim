@@ -18,6 +18,7 @@ let s:vimrcs = glob(s:rcdir    . '*.vim', v:false, v:true)
 
 let s:dein_plugs_path = '~/.local/share/nvim/dein'
 let s:dein_self_plug_path = s:dein_plugs_path . '/repos/github.com/Shougo/dein.vim'
+let g:dein#install_log_filename = expand('~/.cache/dein/dein.log')
 
 if !(s:dein_plugs_path->isdirectory())
   call mkdir(s:dein_plugs_path, 'p')
