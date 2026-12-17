@@ -35,7 +35,6 @@ if &runtimepath !~# '/dein.vim'
         \ .. s:dir->fnamemodify(':p')->substitute('[/\\]$', '', '')
 endif
 
-let g:dein#types#git#default_protocol = 'ssh'
 let g:dein#auto_recache = 1
 if dein#load_state(s:dein_plugs_path)
   call dein#begin(s:dein_plugs_path, s:vimrcs)
