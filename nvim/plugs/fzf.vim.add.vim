@@ -14,12 +14,28 @@ imap <c-x><c-f> <plug>(fzf-complete-path)
 imap <c-x><c-l> <plug>(fzf-complete-line)
 
 " Buffer list that shows terminals by title instead of term://dir//pid:shell.
-" Fields: buffer number, file to preview, label. Only number and label are shown.
+" Wraps text in the terminal colour of a highlight group.
+function! s:Paint(text, group) abort
+  let l:mode = &termguicolors ? 'gui' : 'cterm'
+  let l:color = synIDattr(synIDtrans(hlID(a:group)), 'fg', l:mode)
+  if l:color =~# '^#\x\{6}$'
+    let l:rgb = map([l:color[1:2], l:color[3:4], l:color[5:6]], 'str2nr(v:val, 16)')
+    let l:code = '2;' . join(l:rgb, ';')
+  elseif l:color =~# '^\d\+$'
+    let l:code = '5;' . l:color
+  else
+    return a:text
+  endif
+  return printf("\x1b[38;%sm%s\x1b[m", l:code, a:text)
+endfunction
+
+" Fields: buffer number, file to preview, styled number and marker, styled name.
+" Only the last two are shown.
 function! s:BufferLine(buf) abort
   let l:name = empty(a:buf.name) ? '[No Name]' : fnamemodify(a:buf.name, ':~:.')
   let l:preview = fnamemodify(a:buf.name, ':p')
   if getbufvar(a:buf.bufnr, '&buftype') ==# 'terminal'
-    let l:name = 'term: ' . getbufvar(a:buf.bufnr, 'term_title', l:name)
+    let l:name = s:Paint('term:', 'Comment') . ' ' . getbufvar(a:buf.bufnr, 'term_title', l:name)
     let l:text = getbufline(a:buf.bufnr, max([1, a:buf.linecount - 200]), '$')
     while !empty(l:text) && l:text[-1] =~# '^\s*$'
       call remove(l:text, -1)
@@ -30,7 +46,11 @@ function! s:BufferLine(buf) abort
     call writefile(l:text[max([0, len(l:text) - l:rows]):], l:preview)
     call add(s:previews, l:preview)
   endif
-  return join([a:buf.bufnr, l:preview, l:name . (a:buf.changed ? ' [+]' : '')], "\t")
+  let l:marker = a:buf.bufnr == bufnr('') ? s:Paint('%', 'Conditional')
+        \ : a:buf.bufnr == bufnr('#') ? s:Paint('#', 'Special') : ' '
+  let l:number = '[' . s:Paint(a:buf.bufnr, 'Number') . '] ' . l:marker
+  let l:changed = a:buf.changed ? s:Paint(' [+]', 'Exception') : ''
+  return join([a:buf.bufnr, l:preview, l:number, l:name . l:changed], "\t")
 endfunction
 
 function! s:OpenBuffer(lines) abort
@@ -66,13 +86,17 @@ let s:previews = []
 function! PickBuffer() abort
   let l:marked = tempname()
   let l:bufs = sort(getbufinfo({'buflisted': 1}), {a, b -> b.lastused - a.lastused})
+  let l:keys = [['C-A-X', 'Unload'], ['Enter', 'Open'], ['C-X', 'HSplit'], ['C-V', 'VSplit'], ['C-T', 'Tab']]
+  let l:footer = join(map(l:keys, 's:Paint(v:val[0], "Special") . " " . v:val[1]'), '  ')
+  " Start on the previous buffer when the current one is listed first.
+  let l:start = !empty(l:bufs) && l:bufs[0].bufnr == bufnr('') ? ['--sync', '--bind', 'start:pos:2'] : []
   call fzf#run(fzf#wrap('buffers', fzf#vim#with_preview({
         \ 'source': map(l:bufs, 's:BufferLine(v:val)'),
         \ 'sink*': function('s:OpenBuffer'),
         \ 'exit': function('s:FinishPicker', [l:marked]),
         \ 'placeholder': '{2}',
-        \ 'options': ['--prompt', 'Buf> ', '--delimiter', '\t', '--with-nth', '1,3',
+        \ 'options': ['--prompt', 'Buf> ', '--delimiter', '\t', '--with-nth', '3..', '--ansi', '--footer', l:footer,
         \             '--tiebreak', 'index', '--expect', 'ctrl-t,ctrl-x,ctrl-v',
-        \             '--bind', 'ctrl-alt-x:execute-silent(echo {1} >> ' . fzf#shellescape(l:marked) . ')+exclude']})))
+        \             '--bind', 'ctrl-alt-x:execute-silent(echo {1} >> ' . fzf#shellescape(l:marked) . ')+exclude'] + l:start})))
 endfunction
 nnoremap <silent> <Leader>b :call PickBuffer()<CR>
